@@ -10,9 +10,9 @@ Welche Testversion verfügbar ist und wie lange sie läuft, ändert sich. Vor de
 
 | Frage | Antwort |
 | --- | --- |
-| Welche Testversion wurde genutzt? | _eintragen_ |
+| Welche Testversion wurde genutzt? | Microsoft 365 Business Premium, kostenlose Testversion (max. 25 Lizenzen), angelegt am 29.11.2026 |
 | Enthalten sind Intune und Entra ID mit Conditional Access? | _eintragen_ |
-| Laufzeit und Ablaufdatum | _eintragen_ |
+| Laufzeit und Ablaufdatum | 30 Tage, Ablauf 28.12.2026; ohne Kündigung automatische Umstellung auf ein kostenpflichtiges Abonnement am 29.12.2026 |
 | Was passiert nach Ablauf mit den Daten? | _eintragen_ |
 
 Hinweis: Conditional Access setzt eine passende Entra-ID-Lizenz voraus. Welche Lizenzen im Testtenant enthalten sind, im Admin-Center unter den Lizenzen nachsehen.
@@ -26,4 +26,5 @@ Hinweis: Conditional Access setzt eine passende Entra-ID-Lizenz voraus. Welche L
 
 ## Notizen
 
-_Hier eigene Beobachtungen, Probleme und Lösungen festhalten._
+- 29.11.2026: Bei der Bestellung verlangt Microsoft eine Zahlungsmethode und eine Steuerangabe; als Privatperson „I am not a Tax registered entity“ gewählt.
+- 29.11.2026: Der Link „Wiederkehrende Abrechnung bearbeiten“ führt bei der Testversion direkt in den Dialog „Abonnement kündigen“. Eine Kündigung kann das Abonnement sofort beenden und die Daten löschen – deshalb **nicht** sofort gekündigt, sondern Kündigung kurz vor Ablauf (26.12.2026) eingeplant. Vorher Ergebnisse hier dokumentieren.
