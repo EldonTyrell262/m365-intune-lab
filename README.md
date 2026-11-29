@@ -18,6 +18,19 @@ Ein Lernprojekt, in dem ich in einem Microsoft-365-Testtenant einen Windows-11-A
 | Gerät | `client01`, Windows-11-VM unter Hyper-V, derselbe Client wie im Projekt [xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab) |
 | Benutzer | Zwei bis drei Testkonten und eine Testgruppe |
 
+## Stand und Zeitplan
+
+Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung ist Januar bis März 2027; bis Mitte Dezember 2026 hat das Projekt [xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab) Vorrang.
+
+| Zeitraum | Ziel | Status |
+| --- | --- | --- |
+| 29.11.2026 | Schritt 1: Testtenant anlegen (Microsoft 365 Business Premium, Testversion 30 Tage), Admin- und Notfallkonto, Testkonten, Gruppe `Lab-Benutzer`, Lizenzen | in Arbeit |
+| Dezember 2026 | Schritt 2 nach Zeit: `client01` in Entra ID und Intune einbinden | geplant |
+| bis ca. 29.12.2026 | Ende der Testversion: rechtzeitig kündigen bzw. über die Fortsetzung entscheiden und Konfiguration vorher dokumentieren | Hinweis |
+| Januar 2027 | Schritte 2–3: Geräteeinbindung, Konformitätsrichtlinie (ggf. neuer Testtenant) | geplant |
+| Februar 2027 | Schritte 4–5: Konfigurationsprofil, Conditional Access mit MFA (erst Berichtsmodus, dann aktiv) | geplant |
+| März 2027 | Schritt 6: Fazit; MD-102-Lernpfad abschließen und Prüfungstermin planen | geplant |
+
 ## Inhalt
 
 | Dokument | Thema |
