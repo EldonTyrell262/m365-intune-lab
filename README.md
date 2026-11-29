@@ -24,7 +24,7 @@ Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung is
 
 | Zeitraum | Ziel | Status |
 | --- | --- | --- |
-| 29.11.2026 | Schritt 1: Testtenant anlegen (Microsoft 365 Business Premium, Testversion 30 Tage), Admin- und Notfallkonto, Testkonten, Gruppe `Lab-Benutzer`, Lizenzen | in Arbeit |
+| 29.11.2026 | Schritt 1: Testtenant anlegen (Microsoft 365 Business Premium, Testversion 30 Tage), Admin- und Notfallkonto, Testkonten, Gruppe `Lab-Benutzer`, Lizenzen | erledigt (29.11.) |
 | Dezember 2026 | Schritt 2 nach Zeit: `client01` in Entra ID und Intune einbinden | geplant |
 | bis ca. 29.12.2026 | Ende der Testversion: rechtzeitig kündigen bzw. über die Fortsetzung entscheiden und Konfiguration vorher dokumentieren | Hinweis |
 | Januar 2027 | Schritte 2–3: Geräteeinbindung, Konformitätsrichtlinie (ggf. neuer Testtenant) | geplant |
@@ -44,7 +44,7 @@ Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung is
 
 ## Fortschritt
 
-- [ ] 1. Testtenant einrichten und Testkonten anlegen
+- [x] 1. Testtenant einrichten und Testkonten anlegen ([docs/01-tenant-und-lizenzen.md](docs/01-tenant-und-lizenzen.md))
 - [ ] 2. Windows-11-Client in Entra ID einbinden und in Intune registrieren
 - [ ] 3. Konformitätsrichtlinie erstellen und testen
 - [ ] 4. Konfigurationsprofil erstellen und testen
