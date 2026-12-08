@@ -51,6 +51,16 @@ Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung is
 - [ ] 5. Conditional-Access-Regel mit MFA im Berichtsmodus testen, dann aktivieren
 - [ ] 6. Fazit und offene Punkte
 
+### Geplante Erweiterungen (2027)
+
+Orientiert an typischen Stellenprofilen für Client-Administration (Windows/Android, MECM und Intune):
+
+- [ ] 7. Softwareverteilung mit Intune: Win32-App paketieren und verteilen, Treiber- und Update-Ringe
+- [ ] 8. Microsoft Configuration Manager (MECM/SCCM) im Hyper-V-Labor: Testinstallation, Softwareverteilung, Betriebssystembereitstellung, Co-Management mit Intune
+- [ ] 9. Android Enterprise in Intune: Testgerät registrieren, Konfigurations- und Compliance-Profile
+- [ ] 10. Gruppenrichtlinien (GPO) und Intune-Konfigurationsprofile vergleichen und dokumentieren
+- [ ] 11. Abschluss mit der Zertifizierung MD-102 (Endpoint Administrator)
+
 ## Grenzen dieses Labs
 
 Das Lab bildet Windows 11 ab. **macOS, Android und iOS** lassen sich in einer Hyper-V-Umgebung nicht sinnvoll nachbilden und sind hier nicht enthalten. Alle Ergebnisse stammen aus einem Testtenant und nicht aus einer Produktivumgebung.
