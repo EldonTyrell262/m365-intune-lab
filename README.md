@@ -56,7 +56,9 @@ Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung is
 Orientiert an typischen Stellenprofilen für Client-Administration (Windows/Android, MECM und Intune):
 
 - [ ] 7. Softwareverteilung mit Intune: Win32-App paketieren und verteilen, Treiber- und Update-Ringe
-- [ ] 8. Microsoft Configuration Manager (MECM/SCCM) im Hyper-V-Labor: Testinstallation, Softwareverteilung, Betriebssystembereitstellung, Co-Management mit Intune
+- [ ] 8. Microsoft Configuration Manager (MECM/SCCM) im Hyper-V-Labor: Testinstallation, Softwareverteilung, Co-Management mit Intune
+  - [ ] 8a. Betriebssystembereitstellung per **PXE**: Verteilungspunkt mit PXE, DHCP-Optionen, Windows PE, Tasksequenz; neue Gen-2-VM per Netzwerk-Boot mit Windows 11 betanken
+  - [ ] 8b. Vergleich mit **Windows Autopilot** (Bereitstellung über die Cloud statt PXE)
 - [ ] 9. Android Enterprise in Intune: Testgerät registrieren, Konfigurations- und Compliance-Profile
 - [ ] 10. Gruppenrichtlinien (GPO) und Intune-Konfigurationsprofile vergleichen und dokumentieren
 - [ ] 11. Abschluss mit der Zertifizierung MD-102 (Endpoint Administrator)
