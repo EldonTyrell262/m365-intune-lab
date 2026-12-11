@@ -62,6 +62,9 @@ Orientiert an typischen Stellenprofilen für Client-Administration (Windows/Andr
 - [ ] 9. Android Enterprise in Intune: Testgerät registrieren, Konfigurations- und Compliance-Profile
 - [ ] 10. Gruppenrichtlinien (GPO) und Intune-Konfigurationsprofile vergleichen und dokumentieren
 - [ ] 11. Abschluss mit der Zertifizierung MD-102 (Endpoint Administrator)
+- [ ] 12. Rollen und Rechte nach Least Privilege: RBAC in Entra ID und Intune, Privileged Identity Management (benötigt Entra ID P2 – ggf. eigene Testversion)
+- [ ] 13. Zertifikatsdienste (AD CS) im Hyper-V-Labor: interne CA, Zertifikatvorlagen, Verteilung per GPO bzw. Intune
+- [ ] 14. Zero-Trust-Grundsätze im Lab zusammenführen: Identität (MFA/Conditional Access), Gerät (Compliance), Rechte (PIM), Erkennung (EDR, siehe [xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab))
 
 ## Grenzen dieses Labs
 
