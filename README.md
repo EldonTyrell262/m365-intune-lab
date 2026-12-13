@@ -17,6 +17,7 @@ Ein Lernprojekt, in dem ich in einem Microsoft-365-Testtenant einen Windows-11-A
 | Tenant | Microsoft-365-Testtenant mit Intune und Entra ID (Art und Laufzeit: siehe [docs/01-tenant-und-lizenzen.md](docs/01-tenant-und-lizenzen.md)) |
 | Gerät | `client01`, Windows-11-VM unter Hyper-V, derselbe Client wie im Projekt [xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab) |
 | Benutzer | Zwei bis drei Testkonten und eine Testgruppe |
+| Lokale Domäne | `DC01` (Windows Server 2025, AD DS, DNS, DHCP, WDS) mit Domäne `lab.local`; `client01` ist Mitglied (seit 12.12.2026) |
 
 ## Stand und Zeitplan
 
@@ -25,6 +26,7 @@ Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung is
 | Zeitraum | Ziel | Status |
 | --- | --- | --- |
 | 29.11.2026 | Schritt 1: Testtenant anlegen (Microsoft 365 Business Premium, Testversion 30 Tage), Admin- und Notfallkonto, Testkonten, Gruppe `Lab-Benutzer`, Lizenzen | erledigt (29.11.) |
+| 12./13.12.2026 | Lokale Domäne `lab.local`, Softwareverteilung per GPO, PXE mit DHCP, WDS und Windows PE ([06](docs/06-domaene-und-gpo-softwareverteilung.md), [07](docs/07-pxe-wds-windows-pe.md)) | erledigt (Image-Aufspielen in Arbeit) |
 | Dezember 2026 | Schritt 2 nach Zeit: `client01` in Entra ID und Intune einbinden | geplant |
 | bis ca. 29.12.2026 | Ende der Testversion: rechtzeitig kündigen bzw. über die Fortsetzung entscheiden und Konfiguration vorher dokumentieren | Hinweis |
 | Januar 2027 | Schritte 2–3: Geräteeinbindung, Konformitätsrichtlinie (ggf. neuer Testtenant) | geplant |
@@ -40,6 +42,8 @@ Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung is
 | [docs/03-konformitaet-und-konfiguration.md](docs/03-konformitaet-und-konfiguration.md) | Konformitätsrichtlinie und Konfigurationsprofil |
 | [docs/04-conditional-access.md](docs/04-conditional-access.md) | Conditional Access und MFA |
 | [docs/05-md-102-lernnotizen.md](docs/05-md-102-lernnotizen.md) | Lernstand zur Prüfung MD-102 |
+| [docs/06-domaene-und-gpo-softwareverteilung.md](docs/06-domaene-und-gpo-softwareverteilung.md) | Domäne lab.local, Softwareverteilung per Gruppenrichtlinie |
+| [docs/07-pxe-wds-windows-pe.md](docs/07-pxe-wds-windows-pe.md) | Netzwerk-Boot mit DHCP, WDS und Windows PE |
 | [docs/vorlage-einstellung.md](docs/vorlage-einstellung.md) | Vorlage zur Dokumentation einer einzelnen Einstellung |
 
 ## Fortschritt
@@ -57,10 +61,10 @@ Orientiert an typischen Stellenprofilen für Client-Administration (Windows/Andr
 
 - [ ] 7. Softwareverteilung mit Intune: Win32-App paketieren und verteilen, Treiber- und Update-Ringe
 - [ ] 8. Microsoft Configuration Manager (MECM/SCCM) im Hyper-V-Labor: Testinstallation, Softwareverteilung, Co-Management mit Intune
-  - [ ] 8a. Betriebssystembereitstellung per **PXE**: Verteilungspunkt mit PXE, DHCP-Optionen, Windows PE, Tasksequenz; neue Gen-2-VM per Netzwerk-Boot mit Windows 11 betanken
+  - [ ] 8a. Betriebssystembereitstellung per **PXE**: Verteilungspunkt mit PXE, DHCP-Optionen, Windows PE, Tasksequenz; neue Gen-2-VM per Netzwerk-Boot mit Windows 11 betanken – Vorstufe mit WDS umgesetzt ([docs/07](docs/07-pxe-wds-windows-pe.md))
   - [ ] 8b. Vergleich mit **Windows Autopilot** (Bereitstellung über die Cloud statt PXE)
 - [ ] 9. Android Enterprise in Intune: Testgerät registrieren, Konfigurations- und Compliance-Profile
-- [ ] 10. Gruppenrichtlinien (GPO) und Intune-Konfigurationsprofile vergleichen und dokumentieren
+- [ ] 10. Gruppenrichtlinien (GPO) und Intune-Konfigurationsprofile vergleichen und dokumentieren – GPO-Seite begonnen ([docs/06](docs/06-domaene-und-gpo-softwareverteilung.md))
 - [ ] 11. Abschluss mit der Zertifizierung MD-102 (Endpoint Administrator)
 - [ ] 12. Rollen und Rechte nach Least Privilege: RBAC in Entra ID und Intune, Privileged Identity Management (benötigt Entra ID P2 – ggf. eigene Testversion)
 - [ ] 13. Zertifikatsdienste (AD CS) im Hyper-V-Labor: interne CA, Zertifikatvorlagen, Verteilung per GPO bzw. Intune
@@ -68,7 +72,7 @@ Orientiert an typischen Stellenprofilen für Client-Administration (Windows/Andr
 
 ## Grenzen dieses Labs
 
-Das Lab bildet Windows 11 ab. **macOS, Android und iOS** lassen sich in einer Hyper-V-Umgebung nicht sinnvoll nachbilden und sind hier nicht enthalten. Alle Ergebnisse stammen aus einem Testtenant und nicht aus einer Produktivumgebung.
+Das Lab bildet Windows 11 und eine kleine lokale Domäne ab. **macOS, Android und iOS** lassen sich in einer Hyper-V-Umgebung nicht sinnvoll nachbilden und sind hier nicht enthalten. Alle Ergebnisse stammen aus einem Testtenant und nicht aus einer Produktivumgebung.
 
 ## Sicherheitshinweis
 
