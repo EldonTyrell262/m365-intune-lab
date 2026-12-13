@@ -60,7 +60,7 @@ PXE01 startet über das Netzwerk ins Windows PE (`X:\windows\system32>`), DHCP-L
 | „Start PXE over IPv4“, dann „A boot image was not found“ | DHCP funktionierte (Lease vorhanden). Die UEFI-Startdatei `wdsmgfw.efi` fehlte in `C:\RemoteInstall\Boot\x64` → aus `C:\Windows\System32\RemInst\boot\x64` kopiert, WDS neu gestartet |
 | Einfügen im Windows PE nicht möglich | Hyper-V: Zwischenablage → „Text aus Zwischenablage eingeben“; vorher `wpeutil SetKeyboardLayout 0407:00000407` |
 
-## Nächster Schritt: Image von Hand aufspielen
+## Image von Hand aufspielen
 
 ```
 net use Z: \\10.10.10.10\Softwarepakete$
@@ -69,7 +69,9 @@ dism /Apply-Image /ImageFile:Z:\install.wim /Index:2 /ApplyDir:W:\
 bcdboot W:\Windows /s S: /f UEFI
 ```
 
-`uefi.txt` legt EFI-Partition (FAT32), MSR und Windows-Partition (NTFS) an. Status: in Arbeit.
+`uefi.txt` legt EFI-Partition (FAT32), MSR und Windows-Partition (NTFS) an.
+
+Ergebnis (13.12.2026): install.wim (Windows Server 2025 Standard, Desktopdarstellung, Index 2) per robocopy in die Freigabe kopiert, im Windows PE aufgespielt, mit `bcdboot` startfähig gemacht. Nach Umstellen der Bootreihenfolge (`Set-VMFirmware -FirstBootDevice` auf die Festplatte) startet PXE01 von der eigenen Platte in die Windows-Ersteinrichtung. Nächster Schritt: dieselben Schritte als Tasksequenz automatisieren (MDT bzw. MECM, Punkt 8a).
 
 ## NVMe-Bezug
 

@@ -26,7 +26,7 @@ Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung is
 | Zeitraum | Ziel | Status |
 | --- | --- | --- |
 | 29.11.2026 | Schritt 1: Testtenant anlegen (Microsoft 365 Business Premium, Testversion 30 Tage), Admin- und Notfallkonto, Testkonten, Gruppe `Lab-Benutzer`, Lizenzen | erledigt (29.11.) |
-| 12./13.12.2026 | Lokale Domäne `lab.local`, Softwareverteilung per GPO, PXE mit DHCP, WDS und Windows PE ([06](docs/06-domaene-und-gpo-softwareverteilung.md), [07](docs/07-pxe-wds-windows-pe.md)) | erledigt (Image-Aufspielen in Arbeit) |
+| 12./13.12.2026 | Lokale Domäne `lab.local`, Softwareverteilung per GPO, PXE mit DHCP, WDS und Windows PE, Image von Hand aufgespielt ([06](docs/06-domaene-und-gpo-softwareverteilung.md), [07](docs/07-pxe-wds-windows-pe.md)) | erledigt (13.12.) |
 | Dezember 2026 | Schritt 2 nach Zeit: `client01` in Entra ID und Intune einbinden | geplant |
 | bis ca. 29.12.2026 | Ende der Testversion: rechtzeitig kündigen bzw. über die Fortsetzung entscheiden und Konfiguration vorher dokumentieren | Hinweis |
 | Januar 2027 | Schritte 2–3: Geräteeinbindung, Konformitätsrichtlinie (ggf. neuer Testtenant) | geplant |
