@@ -74,11 +74,11 @@ Beobachtung (16.12.2026): Nach `Enable-VMTPM` lässt sich die Secure-Boot-Vorlag
 
 ## Prüfen
 
-| Prüfung | Erwartung | Ergebnis |
+| Prüfung | Erwartung | Ergebnis (16.12.2026, 2. Durchlauf) |
 | --- | --- | --- |
-| `dsregcmd /status` auf `client02` | `AzureAdJoined : YES`, `DomainJoined : NO`, `MdmUrl` zeigt auf Intune | _eintragen_ |
-| Gerät in Entra ID sichtbar | Jointyp „Microsoft Entra joined“ | _eintragen_ |
-| Gerät in Intune sichtbar (Geräte → Windows) | Besitzer `test.user2`, verwaltet durch Intune | _eintragen_ |
+| `dsregcmd /status` auf `client02` | `AzureAdJoined : YES`, `DomainJoined : NO`, `MdmUrl` zeigt auf Intune | erfüllt: `MdmUrl`, `MdmTouUrl` und `MdmComplianceUrl` gesetzt; `TpmProtected : YES`, `DeviceAuthStatus : SUCCESS` |
+| Gerät in Entra ID sichtbar | Jointyp „Microsoft Entra joined“ | erfüllt: 1 Gerät, Besitzer test user2, MDM und Verwaltung „Microsoft Intune“, Konform „Ja“, registriert 22:01 |
+| Gerät in Intune sichtbar (Geräte → Windows) | Besitzer `test.user2`, verwaltet durch Intune | erfüllt: `CLIENT02`, verwaltet von Intune, Eigentum „Unternehmen“, Compliance „Konform“ (noch ohne Richtlinie!), letzter Check-in 22:05 |
 | Lokale Administratoren (`net localgroup Administratoren`) | Einbindender Benutzer + Entra-Rollen als SIDs | _eintragen_ |
 
 ## Spielwiese: Experimente
@@ -94,7 +94,9 @@ Vor jedem Experiment einen Prüfpunkt anlegen: `Checkpoint-VM -Name client02 -Sn
 | Entra-Join im Portal auf **Keine** stellen | Fehlermeldung in der OOBE bzw. in den Einstellungen | | |
 | Geräte-Registrierungsbeschränkung: max. 1 Gerät pro Benutzer, zweites Gerät einbinden | Registrierung wird abgelehnt | | |
 | Einbinden mit dem Admin-Konto | Admin wird Besitzer und lokaler Administrator – warum unerwünscht? | | |
-| (ungeplant) MDM-Benutzerbereich „Einige“, aber keine Gruppe ausgewählt | Keine Intune-Registrierung | Vor dem Einbinden im Portal entdeckt und korrigiert | „Einige“ braucht mindestens eine Gruppe; ohne Gruppe ist niemand im Bereich |
+| (ungeplant) MDM-Benutzerbereich „Einige“, aber keine Gruppe ausgewählt | Keine Intune-Registrierung | 1. Durchlauf (Beitritt ca. 21:34): `AzureAdJoined : YES`, aber `MdmUrl` **leer** – in Entra eingebunden, nicht in Intune. Die Gruppe wurde erst um ca. 21:47 gesetzt. Nach Zurücksetzen auf den Prüfpunkt „OOBE vor Einbindung“ und erneutem Beitritt (ca. 22:01): `MdmUrl` gesetzt | „Einige“ braucht mindestens eine Gruppe; ohne Gruppe ist niemand im MDM-Bereich. Die Einbindung in Entra und die Registrierung in Intune sind zwei getrennte Vorgänge |
+| (ungeplant) Windows-Hello-PIN in der Ersteinrichtung | PIN wird eingerichtet | „Ihre PIN konnte nicht eingerichtet werden“, Fehlercode `0x80090010` (NTE_PERM, Zugriff verweigert durch den Kryptografieanbieter); „Vorerst überspringen“, Anmeldung per Kennwort; `NgcSet : NO` | offen – Kandidaten: vTPM, Windows-Hello-Richtlinie (beim 1. Durchlauf noch ohne Intune). Prüfen mit `Get-Tpm` und Ereignisanzeige → Microsoft → Windows → HelloForBusiness |
+| (Beobachtung) erneuter Beitritt nach Zurücksetzen der VM | neue Geräte-ID | **dieselbe DeviceId** wie beim 1. Beitritt, aber neues Gerätezertifikat und neuer Schlüsselcontainer; in Entra nur **ein** Geräteobjekt (registriert 22:01, Aktivität 21:34) | Entra hat das bestehende Geräteobjekt weiterverwendet; vor dem Zurücksetzen prüfen, ob das alte Objekt gelöscht wurde |
 | (ungeplant) DHCP-Server `DC01` ausgeschaltet | Keine Adresse vom DHCP | `169.254.137.170` (APIPA), kein Gateway, DNS nur `fec0:0:0:ffff::1–3`; OOBE: „Nicht identifiziertes Netzwerk – Kein Internet“; `ping 10.10.10.1`: „Allgemeiner Fehler“ | Ohne DHCP-Antwort vergibt sich Windows selbst eine Adresse aus 169.254.0.0/16, ohne Gateway und DNS. Nach `Start-VM DC01` und `ipconfig /renew`: Lease `10.10.10.101`, Gateway `10.10.10.1`, DNS-Suffix `lab.local` |
 
 ### Unter die Haube
