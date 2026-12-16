@@ -78,7 +78,7 @@ Beobachtung (16.12.2026): Nach `Enable-VMTPM` lässt sich die Secure-Boot-Vorlag
 | --- | --- | --- |
 | `dsregcmd /status` auf `client02` | `AzureAdJoined : YES`, `DomainJoined : NO`, `MdmUrl` zeigt auf Intune | erfüllt: `MdmUrl`, `MdmTouUrl` und `MdmComplianceUrl` gesetzt; `TpmProtected : YES`, `DeviceAuthStatus : SUCCESS` |
 | Gerät in Entra ID sichtbar | Jointyp „Microsoft Entra joined“ | erfüllt: 1 Gerät, Besitzer test user2, MDM und Verwaltung „Microsoft Intune“, Konform „Ja“, registriert 22:01 |
-| Gerät in Intune sichtbar (Geräte → Windows) | Besitzer `test.user2`, verwaltet durch Intune | _eintragen_ |
+| Gerät in Intune sichtbar (Geräte → Windows) | Besitzer `test.user2`, verwaltet durch Intune | erfüllt: `CLIENT02`, verwaltet von Intune, Eigentum „Unternehmen“, Compliance „Konform“ (noch ohne Richtlinie!), letzter Check-in 22:05 |
 | Lokale Administratoren (`net localgroup Administratoren`) | Einbindender Benutzer + Entra-Rollen als SIDs | _eintragen_ |
 
 ## Spielwiese: Experimente
