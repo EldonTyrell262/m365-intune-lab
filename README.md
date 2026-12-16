@@ -15,9 +15,13 @@ Ein Lernprojekt, in dem ich in einem Microsoft-365-Testtenant einen Windows-11-A
 | Baustein | Beschreibung |
 | --- | --- |
 | Tenant | Microsoft-365-Testtenant mit Intune und Entra ID (Art und Laufzeit: siehe [docs/01-tenant-und-lizenzen.md](docs/01-tenant-und-lizenzen.md)) |
-| Gerät | `client01`, Windows-11-VM unter Hyper-V, derselbe Client wie im Projekt [xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab) |
+| Geräte | `client01`, Windows-11-VM unter Hyper-V, Mitglied der Domäne `lab.local`, derselbe Client wie im Projekt [xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab); `client02`, Windows 11 Pro, nur in Entra ID eingebunden (cloud-only) |
 | Benutzer | Zwei bis drei Testkonten und eine Testgruppe |
 | Lokale Domäne | `DC01` (Windows Server 2025, AD DS, DNS, DHCP, WDS) mit Domäne `lab.local`; `client01` ist Mitglied (seit 12.12.2026) |
+
+## Arbeitsweise
+
+Jeder Schritt wird nicht nur nach Anleitung umgesetzt, sondern auf mehreren Ebenen untersucht: Grundweg, Varianten, bewusst kaputt machen und reparieren, unter die Haube schauen (Logs, Registry, Befehle), Gegenprobe mit der klassischen Lösung (AD/GPO), Prüfungsbezug MD-102 und eine kurze „Gesprächsstory“. Die Vorlage dafür steht in [docs/vorlage-einstellung.md](docs/vorlage-einstellung.md).
 
 ## Stand und Zeitplan
 
@@ -27,8 +31,9 @@ Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung is
 | --- | --- | --- |
 | 29.11.2026 | Schritt 1: Testtenant anlegen (Microsoft 365 Business Premium, Testversion 30 Tage), Admin- und Notfallkonto, Testkonten, Gruppe `Lab-Benutzer`, Lizenzen | erledigt (29.11.) |
 | 12./13.12.2026 | Lokale Domäne `lab.local`, Softwareverteilung per GPO, PXE mit DHCP, WDS und Windows PE, Image von Hand aufgespielt ([06](docs/06-domaene-und-gpo-softwareverteilung.md), [07](docs/07-pxe-wds-windows-pe.md)) | erledigt (13.12.) |
-| Dezember 2026 | Schritt 2 nach Zeit: `client01` in Entra ID und Intune einbinden | geplant |
-| bis ca. 29.12.2026 | Ende der Testversion: rechtzeitig kündigen bzw. über die Fortsetzung entscheiden und Konfiguration vorher dokumentieren | Hinweis |
+| 16.12.2026 | Schritt 2: neue VM `client02` (Windows 11 Pro, cloud-only) in Entra ID einbinden und in Intune registrieren, mit Spielwiese ([02](docs/02-geraet-einbinden.md)) | in Arbeit |
+| bis 27.12.2026 | Schritt 3: Konformitätsrichtlinie mit Spielwiese | geplant |
+| bis 26./27.12.2026 | Ende der Testversion (automatische Verlängerung am 29.12.2026, Verlängerung der Testphase nicht möglich): weitermachen mit 1–2 Lizenzen oder kündigen und im Januar neuer Testtenant; Konfiguration vorher dokumentieren | Hinweis |
 | Januar 2027 | Schritte 2–3: Geräteeinbindung, Konformitätsrichtlinie (ggf. neuer Testtenant) | geplant |
 | Februar 2027 | Schritte 4–5: Konfigurationsprofil, Conditional Access mit MFA (erst Berichtsmodus, dann aktiv) | geplant |
 | März 2027 | Schritt 6: Fazit; MD-102-Lernpfad abschließen und Prüfungstermin planen | geplant |
