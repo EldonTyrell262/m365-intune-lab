@@ -23,6 +23,28 @@ Deshalb wird für Schritt 2 eine neue VM `client02` (Windows 11 Pro) angelegt un
 - **Entra Admin Center** → Identität → Geräte → Übersicht → Geräteeinstellungen: „Benutzer können Geräte mit Microsoft Entra ID verknüpfen“ = Alle bzw. Ausgewählt (`Lab-Benutzer`).
 - **Intune Admin Center** → Geräte → Registrierung → Windows → Automatische Registrierung: MDM-Benutzerbereich = Einige → `Lab-Benutzer`; MAM-Benutzerbereich = Keine.
 
+## Ausgangswerte im Portal (16.12.2026)
+
+**Entra Admin Center** → Entra ID → Geräte → Geräteeinstellungen:
+
+| Einstellung | Wert | Bemerkung |
+| --- | --- | --- |
+| Benutzer können Geräte mit Microsoft Entra verknüpfen | Alle | Experiment später: „Keine“ bzw. „Ausgewählt“ ohne den Testbenutzer |
+| Benutzer können ihre Geräte bei Microsoft Entra registrieren | Alle (ausgegraut) | wird über Intune gesteuert |
+| MFA zum Registrieren oder Beitreten erforderlich | Nein | Microsoft empfiehlt, MFA stattdessen per Conditional Access zu verlangen (→ Schritt 5) |
+| Maximale Anzahl von Geräten pro Benutzer | 50 | Experiment: auf 1 setzen, zweites Gerät einbinden |
+| Rolle „Globaler Administrator“ als lokaler Administrator beim Entra-Beitritt (Vorschau) | Ja | erklärt die SIDs in `net localgroup Administratoren` |
+
+**Intune Admin Center** → Geräte → Registrierung → Windows → Automatische Registrierung:
+
+| Einstellung | Vorher | Nachher |
+| --- | --- | --- |
+| MDM-Benutzerbereich | Einige, **keine Gruppe ausgewählt** | Einige → `Lab-Benutzer` (1 Gruppe) |
+| MDM-Registrierung beim Hinzufügen eines Arbeits- oder Schulkontos deaktivieren | Nein | Nein (relevant für das BYOD-Experiment) |
+| WIP-Benutzerbereich (früher MAM) | Keine | Keine; WIP wird nicht mehr weiterentwickelt |
+
+Beobachtung: „Einige“ ohne ausgewählte Gruppe wirkt wie „Keine“ – niemand fällt in den MDM-Bereich. Ein Gerät wäre zwar in Entra ID eingebunden, aber nicht automatisch in Intune registriert worden. Vor dem Einbinden immer prüfen, ob die Zielgruppe tatsächlich ausgewählt ist.
+
 ## VM anlegen (Host, PowerShell als Administrator)
 
 ```powershell
@@ -72,6 +94,7 @@ Vor jedem Experiment einen Prüfpunkt anlegen: `Checkpoint-VM -Name client02 -Sn
 | Entra-Join im Portal auf **Keine** stellen | Fehlermeldung in der OOBE bzw. in den Einstellungen | | |
 | Geräte-Registrierungsbeschränkung: max. 1 Gerät pro Benutzer, zweites Gerät einbinden | Registrierung wird abgelehnt | | |
 | Einbinden mit dem Admin-Konto | Admin wird Besitzer und lokaler Administrator – warum unerwünscht? | | |
+| (ungeplant) MDM-Benutzerbereich „Einige“, aber keine Gruppe ausgewählt | Keine Intune-Registrierung | Vor dem Einbinden im Portal entdeckt und korrigiert | „Einige“ braucht mindestens eine Gruppe; ohne Gruppe ist niemand im Bereich |
 | (ungeplant) DHCP-Server `DC01` ausgeschaltet | Keine Adresse vom DHCP | `169.254.137.170` (APIPA), kein Gateway, DNS nur `fec0:0:0:ffff::1–3`; OOBE: „Nicht identifiziertes Netzwerk – Kein Internet“; `ping 10.10.10.1`: „Allgemeiner Fehler“ | Ohne DHCP-Antwort vergibt sich Windows selbst eine Adresse aus 169.254.0.0/16, ohne Gateway und DNS. Nach `Start-VM DC01` und `ipconfig /renew`: Lease `10.10.10.101`, Gateway `10.10.10.1`, DNS-Suffix `lab.local` |
 
 ### Unter die Haube
