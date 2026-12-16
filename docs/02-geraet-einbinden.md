@@ -2,32 +2,112 @@
 
 ## Ziel
 
-`client01` ist in Entra ID eingebunden und in Intune registriert, sodass Richtlinien auf das Gerät wirken.
+Ein Windows-11-Gerät ist in Entra ID eingebunden und in Intune registriert, sodass Richtlinien auf das Gerät wirken. Dabei sollen die Wege, Voraussetzungen und typischen Fehler der Geräteeinbindung verstanden werden – nicht nur der eine Klickweg.
+
+## Entscheidung: neues Gerät `client02` statt `client01`
+
+`client01` ist seit dem 12.12.2026 Mitglied der lokalen Domäne `lab.local` (siehe [06](06-domaene-und-gpo-softwareverteilung.md)). Ein reiner **Entra-Join** ist nur bei Geräten ohne AD-Domänenmitgliedschaft möglich; für `client01` wäre ein **Hybrid-Join** mit Entra Connect nötig – ein eigenes, späteres Teilprojekt.
+
+Deshalb wird für Schritt 2 eine neue VM `client02` (Windows 11 Pro) angelegt und **cloud-only** in Entra ID eingebunden. `client01` bleibt in der Domäne für den Vergleich GPO ↔ Intune.
+
+| Gerät | Jointyp | Verwaltung |
+| --- | --- | --- |
+| `client01` | AD-Domäne `lab.local` | Gruppenrichtlinien |
+| `client02` | Microsoft Entra joined | Intune (MDM) |
 
 ## Voraussetzungen
 
-- Windows-11-VM unter Hyper-V als Generation 2, mit aktiviertem virtuellem TPM und Secure Boot. Beides wird für Funktionen wie BitLocker und die Gerätekonformität gebraucht.
-- Ein Testbenutzer mit Intune-Lizenz (siehe [01](01-tenant-und-lizenzen.md)).
-- Die Automatische Registrierung in Intune für den Benutzerkreis ist im Admin-Center aktiviert (MDM-Benutzerbereich). Die genaue Stelle im Portal hier dokumentieren.
+- Windows 11 **Pro** oder höher (Home kann keinem Entra-Mandanten beitreten).
+- Gen-2-VM mit vTPM und Secure Boot (für BitLocker und Gerätekonformität).
+- Testbenutzer mit Lizenz (Business Premium enthält Intune Plan 1 und Entra ID P1), Mitglied der Gruppe `Lab-Benutzer`.
+- **Entra Admin Center** → Identität → Geräte → Übersicht → Geräteeinstellungen: „Benutzer können Geräte mit Microsoft Entra ID verknüpfen“ = Alle bzw. Ausgewählt (`Lab-Benutzer`).
+- **Intune Admin Center** → Geräte → Registrierung → Windows → Automatische Registrierung: MDM-Benutzerbereich = Einige → `Lab-Benutzer`; MAM-Benutzerbereich = Keine.
 
-## Ablauf
+## VM anlegen (Host, PowerShell als Administrator)
 
-1. Auf `client01` unter **Einstellungen → Konten → Auf Arbeits- oder Schulkonto zugreifen** das Gerät mit dem Testkonto in Entra ID einbinden.
-2. Im Intune-Admin-Center unter **Geräte** prüfen, ob `client01` erscheint.
-3. Gerätenamen, Betriebssystemversion und Verwaltungsstatus notieren.
+```powershell
+$vm   = "client02"
+$pfad = "D:\Hyper-V"
+$iso  = "D:\ISO\Windows11\<Windows-11-ISO>.iso"
+
+New-VM -Name $vm -Generation 2 -MemoryStartupBytes 4GB -Path $pfad `
+  -NewVHDPath "$pfad\$vm\$vm.vhdx" -NewVHDSizeBytes 64GB -SwitchName "LabSwitch"
+Set-VMProcessor -VMName $vm -Count 2
+Set-VMMemory -VMName $vm -DynamicMemoryEnabled $false
+Set-VMKeyProtector -VMName $vm -NewLocalKeyProtector
+Enable-VMTPM -VMName $vm
+Add-VMDvdDrive -VMName $vm -Path $iso
+Set-VMFirmware -VMName $vm -FirstBootDevice (Get-VMDvdDrive -VMName $vm)
+Set-VM -Name $vm -AutomaticCheckpointsEnabled $false
+Start-VM -Name $vm
+```
+
+Beobachtung (16.12.2026): Nach `Enable-VMTPM` lässt sich die Secure-Boot-Vorlage nicht mehr ändern („Die ID-Eigenschaft der Vorlage für sicheres Starten konnte nach der Initialisierung des virtuellen TPMs nicht geändert werden“). Das vTPM ist an die Startkonfiguration gebunden. Bei Gen-2-VMs ist `MicrosoftWindows` ohnehin die Standardvorlage – prüfen mit `Get-VMFirmware client02 | Select SecureBoot, SecureBootTemplate`.
+
+## Grundweg: Einbinden in der Ersteinrichtung (OOBE)
+
+1. Region und Tastatur wählen, dann **„Für Arbeit oder Schule einrichten“**.
+2. Mit `test.user2@<tenant>.onmicrosoft.com` anmelden.
+3. Die Ersteinrichtung bindet das Gerät in Entra ID ein und registriert es automatisch in Intune.
 
 ## Prüfen
 
 | Prüfung | Erwartung | Ergebnis |
 | --- | --- | --- |
-| Gerät in Entra ID sichtbar | ja | _eintragen_ |
-| Gerät in Intune sichtbar | ja | _eintragen_ |
-| Besitzer und Verwaltungsstatus | Testbenutzer, verwaltet | _eintragen_ |
+| `dsregcmd /status` auf `client02` | `AzureAdJoined : YES`, `DomainJoined : NO`, `MdmUrl` zeigt auf Intune | _eintragen_ |
+| Gerät in Entra ID sichtbar | Jointyp „Microsoft Entra joined“ | _eintragen_ |
+| Gerät in Intune sichtbar (Geräte → Windows) | Besitzer `test.user2`, verwaltet durch Intune | _eintragen_ |
+| Lokale Administratoren (`net localgroup Administratoren`) | Einbindender Benutzer + Entra-Rollen als SIDs | _eintragen_ |
+
+## Spielwiese: Experimente
+
+Vor jedem Experiment einen Prüfpunkt anlegen: `Checkpoint-VM -Name client02 -SnapshotName "<Name>"`.
+
+### Kaputt machen
+
+| Experiment | Erwartung | Beobachtung | Erklärung |
+| --- | --- | --- | --- |
+| Einbinden mit einem lizenzierten Benutzer, der **nicht** in `Lab-Benutzer` ist | Gerät in Entra, aber nicht in Intune (außerhalb MDM-Benutzerbereich) | | |
+| MDM-Benutzerbereich auf **Keine** stellen, dann einbinden | Entra-Join gelingt, keine MDM-Registrierung | | |
+| Entra-Join im Portal auf **Keine** stellen | Fehlermeldung in der OOBE bzw. in den Einstellungen | | |
+| Geräte-Registrierungsbeschränkung: max. 1 Gerät pro Benutzer, zweites Gerät einbinden | Registrierung wird abgelehnt | | |
+| Einbinden mit dem Admin-Konto | Admin wird Besitzer und lokaler Administrator – warum unerwünscht? | | |
+
+### Unter die Haube
+
+| Wo | Was man sieht | Beobachtung |
+| --- | --- | --- |
+| `dsregcmd /status` | Gerätestatus, Mandant, SSO-Status (PRT) | |
+| Ereignisanzeige → Anwendungs- und Dienstprotokolle → Microsoft → Windows → DeviceManagement-Enterprise-Diagnostics-Provider → Admin | MDM-Registrierung Schritt für Schritt | |
+| Registry `HKLM\SOFTWARE\Microsoft\Enrollments` | Gespeicherte Registrierung | |
+| Einstellungen → Konten → Auf Arbeits- oder Schulkonto zugreifen → Info → „Bericht exportieren“ | MDM-Diagnosebericht (HTML) | |
+| Intune → Gerät → Synchronisieren, dann auf dem Gerät „Synchronisieren“ | Wie schnell kommen Richtlinien an? | |
+
+### Varianten und Gegenprobe
+
+| Experiment | Beobachtung |
+| --- | --- |
+| Gerät trennen bzw. in Intune „Zurückziehen“, dann über **Einstellungen → Konten** neu einbinden | |
+| **Entra-registriert** (Arbeitskonto hinzufügen, BYOD) vs. **Entra-joined** vs. **Hybrid-joined** (später mit `client01`) – Vergleichstabelle | |
+| Autopilot-Vorstufe: Hardware-Hash mit `Get-WindowsAutopilotInfo` auslesen und in Intune importieren | |
+| Gerät per Intune umbenennen (Gerätename statt `DESKTOP-xxxx`) | |
+
+## Prüfungsbezug (MD-102)
+
+- Jointypen: Entra registriert, Entra joined, Hybrid joined
+- Automatische Registrierung, MDM- und MAM-Benutzerbereich
+- Geräte-Registrierungsbeschränkungen (Plattform, Anzahl pro Benutzer)
+- Gerätebereinigungsregeln, Zurückziehen vs. Zurücksetzen
+- Lokale Administratoren auf Entra-Geräten
 
 ## Optional: Windows Autopilot
 
-Autopilot automatisiert die Einrichtung neuer Geräte. Für das Lab ist es ein Zusatz, wenn Zeit bleibt. Was dafür nötig ist und wie weit der Test mit einer VM geht, hier festhalten, sobald es ausprobiert wurde.
+Autopilot automatisiert die Einrichtung neuer Geräte über die Cloud statt per Image (vgl. PXE in [07](07-pxe-wds-windows-pe.md)). Mit einer VM lässt sich der Hardware-Hash auslesen und importieren; was dabei geht und was nicht, hier festhalten.
+
+## Gesprächsstory
+
+_Nach Abschluss eintragen: Ausgangslage – Problem – Ursache – Lösung – Gelernt._
 
 ## Notizen
 
-_Hier eigene Beobachtungen, Probleme und Lösungen festhalten._
+- 16.12.2026: Entscheidung für `client02` (cloud-only), weil `client01` Mitglied von `lab.local` ist.
