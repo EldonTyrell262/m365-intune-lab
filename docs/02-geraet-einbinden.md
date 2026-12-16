@@ -72,6 +72,7 @@ Vor jedem Experiment einen Prüfpunkt anlegen: `Checkpoint-VM -Name client02 -Sn
 | Entra-Join im Portal auf **Keine** stellen | Fehlermeldung in der OOBE bzw. in den Einstellungen | | |
 | Geräte-Registrierungsbeschränkung: max. 1 Gerät pro Benutzer, zweites Gerät einbinden | Registrierung wird abgelehnt | | |
 | Einbinden mit dem Admin-Konto | Admin wird Besitzer und lokaler Administrator – warum unerwünscht? | | |
+| (ungeplant) DHCP-Server `DC01` ausgeschaltet | Keine Adresse vom DHCP | `169.254.137.170` (APIPA), kein Gateway, DNS nur `fec0:0:0:ffff::1–3`; OOBE: „Nicht identifiziertes Netzwerk – Kein Internet“; `ping 10.10.10.1`: „Allgemeiner Fehler“ | Ohne DHCP-Antwort vergibt sich Windows selbst eine Adresse aus 169.254.0.0/16, ohne Gateway und DNS. Nach `Start-VM DC01` und `ipconfig /renew`: Lease `10.10.10.101`, Gateway `10.10.10.1`, DNS-Suffix `lab.local` |
 
 ### Unter die Haube
 
@@ -111,3 +112,7 @@ _Nach Abschluss eintragen: Ausgangslage – Problem – Ursache – Lösung – 
 ## Notizen
 
 - 16.12.2026: Entscheidung für `client02` (cloud-only), weil `client01` Mitglied von `lab.local` ist.
+- 16.12.2026: Erster ISO-Pfad falsch → VM startete ohne DVD (vermutlich PXE ins Windows PE von DC01). Lösung: `Stop-VM -TurnOff`, `Add-VMDvdDrive` mit richtigem Pfad, `Set-VMFirmware -FirstBootDevice (Get-VMDvdDrive …)`.
+- 16.12.2026: In der Ersteinrichtung öffnet **Shift+F10** eine Eingabeaufforderung – nützlich zur Netzwerkdiagnose (`ipconfig /all`, `ping`, `nslookup`).
+- 16.12.2026: client02 bekam `169.254.x.x` (APIPA). Ursache: `DC01` (DHCP) war ausgeschaltet. Nach dem Start von DC01 Lease `10.10.10.101` mit Gateway `10.10.10.1`. Lehre: DC01 vor allen Clients starten, die DHCP brauchen.
+- 16.12.2026: Prüfpunkt „OOBE vor Einbindung“ geplant, damit die Experimente zum Kaputtmachen ohne Neuinstallation wiederholbar sind (`Restore-VMCheckpoint`).
