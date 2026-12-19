@@ -74,9 +74,13 @@ Merksatz: *Verschlüsselt heißt nicht geschützt.*
 
 | Beobachtung | Uhrzeit / Ergebnis |
 | --- | --- |
-| Richtlinie zugewiesen | |
-| Gerätestatus in Intune (Gerät → Gerätekonformität → Einstellung für Einstellung) | |
-| Welche Einstellung ist „nicht konform“, welche „nicht anwendbar“ oder „ausstehend“? | |
+| Richtlinie `CP-Win-Basis` erstellt und `Lab-Benutzer` zugewiesen | 19.12.2026, vor 02:16 (Einstellungen wie in der Tabelle oben; Kennwortbereich und „Verschlüsselung des Datenspeichers“ bewusst nicht konfiguriert) |
+| `CLIENT02` → Gerätekonformität → `CP-Win-Basis` | 02:16: Richtlinie am Gerät sichtbar, aber „Keine Gerätekonformität gefunden“ – noch keine Einstellung ausgewertet |
+| nach mehreren Synchronisierungen | 02:38: weiterhin keine Auswertung |
+| Gerätestatus Einstellung für Einstellung | _beim nächsten Mal: nach Neustart von `client02` und erneuter Synchronisierung prüfen_ |
+| Welche Einstellung ist „nicht konform“, welche „nicht anwendbar“ oder „ausstehend“? | _Vorhersage: alles erfüllt außer BitLocker (Schutz aus)_ |
+
+Beobachtung: Zwischen „Richtlinie zugewiesen“ und „Einstellungen ausgewertet“ können deutlich mehr als 20 Minuten liegen. Die erste Synchronisierung holt die Richtlinie ab, erst eine weitere meldet die Ergebnisse. BitLocker und Sicherer Start hängen zusätzlich am Gerätestatusnachweis, der beim Systemstart entsteht – deshalb beim nächsten Mal zuerst neu starten.
 
 ### Runde 3: Reparieren – und warten lernen
 
