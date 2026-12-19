@@ -2,44 +2,127 @@
 
 ## Ziel
 
-Zwei Dinge unterscheiden und zeigen:
+Zwei Dinge unterscheiden, zeigen und durch Experimente verstehen:
 
-- **Konformitätsrichtlinie:** legt fest, wann ein Gerät als „konform“ gilt (Bewertung des Zustands).
+- **Konformitätsrichtlinie:** legt fest, wann ein Gerät als „konform“ gilt (Bewertung des Zustands, nichts wird verändert).
 - **Konfigurationsprofil:** stellt Einstellungen auf dem Gerät ein (Durchsetzung).
 
-## Konformitätsrichtlinie für Windows
+Merksatz: *Konformität misst, Konfiguration stellt ein.* Erst beides zusammen – plus Conditional Access in [04](04-conditional-access.md) – ergibt „Zugriff nur von sicheren Geräten“.
 
-Vorschlag für den Anfang, jeweils mit Begründung zu dokumentieren:
+Testgerät: `client02` (Entra joined, in Intune registriert, siehe [02](02-geraet-einbinden.md)).
 
-| Einstellung | Zweck | Status |
+## Ablauf in Runden
+
+Jede Runde: Erwartung aufschreiben → Änderung → auf `client02` synchronisieren (Einstellungen → Konten → Auf Arbeits- oder Schulkonto zugreifen → Info → Synchronisieren) → Uhrzeiten notieren → erklären.
+
+### Runde 1: „Konform ohne Richtlinie“ – die Mandanteneinstellung
+
+Intune Admin Center → Geräte → Konformität → **Konformitätsrichtlinien-Einstellungen**
+
+| Einstellung | Ausgangswert | Neuer Wert |
 | --- | --- | --- |
-| BitLocker-Verschlüsselung erforderlich | Schutz bei Diebstahl | offen |
-| Secure Boot erforderlich | Schutz vor manipuliertem Start | offen |
-| Microsoft Defender Antischadsoftware aktiv | Basisschutz | offen |
-| Mindest-Betriebssystemversion | Gerät nicht veraltet | offen |
+| Geräten ohne zugewiesene Konformitätsrichtlinie markieren als | _eintragen_ | Nicht konform |
+| Gültigkeitszeitraum für Konformitätsstatus (Tage) | _eintragen_ | unverändert |
 
-Die Richtlinie der Gruppe `Lab-Benutzer` zuweisen. Das Ergebnis im Gerätestatus prüfen: konform oder nicht konform, und warum.
+| Beobachtung | Uhrzeit / Ergebnis |
+| --- | --- |
+| Änderung gespeichert | |
+| `client02` in Intune „Nicht konform“ | |
+| `client02` in Entra (Spalte „Konform“) „Nein“ | |
+| Meldung auf dem Gerät? | |
 
-## Test: Gerät absichtlich nicht konform machen
+Warum: Mit „Konform“ gilt jedes ungeprüfte Gerät als vertrauenswürdig – sobald Conditional Access „konformes Gerät“ verlangt, ist das eine Lücke. Microsoft empfiehlt „Nicht konform“.
 
-1. Eine Einstellung bewusst verletzen, zum Beispiel BitLocker nicht aktivieren.
-2. Beobachten, wie schnell Intune das Gerät als nicht konform meldet.
-3. Einstellung beheben und beobachten, wann das Gerät wieder als konform gilt.
+### Runde 2: Erste Richtlinie „CP-Win-Basis“ – bewusst mit einer Hürde
 
-Dieser Test ist die Grundlage für die Regel in [04](04-conditional-access.md).
+Geräte → Konformität → Richtlinie erstellen → Windows 10 und höher. Zuweisung: `Lab-Benutzer`.
 
-## Konfigurationsprofil
+| Bereich | Einstellung | Wert | Zweck | Erwartung bei `client02` |
+| --- | --- | --- | --- | --- |
+| Geräteintegrität | BitLocker erforderlich | Erforderlich | Schutz bei Diebstahl | **nicht erfüllt** (noch keine Verschlüsselung) |
+| Geräteintegrität | Sicherer Start erforderlich | Erforderlich | Schutz vor manipuliertem Start | erfüllt (Gen-2-VM, Secure Boot an) |
+| Geräteeigenschaften | Mindestversion des Betriebssystems | `10.0.26100` | kein veraltetes System | erfüllt (`10.0.26300`) |
+| Systemsicherheit | Firewall | Erforderlich | Basisschutz | erfüllt |
+| Systemsicherheit | Trusted Platform Module (TPM) | Erforderlich | Schlüssel hardwaregebunden | erfüllt (vTPM) |
+| Systemsicherheit | Antivirus / Antispyware | Erforderlich | Basisschutz | erfüllt (Defender) |
+| Defender | Microsoft Defender-Antischadsoftware, Echtzeitschutz | Erforderlich | Basisschutz | erfüllt |
+| Aktionen bei Nichtkonformität | Gerät als nicht konform markieren | sofort (0 Tage) | | |
 
-Ein einfaches Profil, das sichtbar etwas auf `client01` verändert, zum Beispiel:
+| Beobachtung | Uhrzeit / Ergebnis |
+| --- | --- |
+| Richtlinie zugewiesen | |
+| Gerätestatus in Intune (Gerät → Gerätekonformität → Einstellung für Einstellung) | |
+| Welche Einstellung ist „nicht konform“, welche „nicht anwendbar“ oder „ausstehend“? | |
 
-- Bildschirmsperre nach einer festgelegten Zeit
-- Eine Startseite im Browser oder eine ähnliche harmlose Einstellung
+### Runde 3: Reparieren – und warten lernen
 
-Pro Profil dokumentieren, wie es zugewiesen wurde und wie der Erfolg auf dem Gerät geprüft wurde.
+1. BitLocker auf `client02` aktivieren (zunächst von Hand: `manage-bde -on C: -RecoveryPassword` in einer Administrator-Eingabeaufforderung, oder über die Einstellungen).
+2. Synchronisieren – wird das Gerät sofort konform?
+3. Neu starten und erneut synchronisieren.
 
-## Dokumentation je Einstellung
+Hintergrund: BitLocker und Sicherer Start werden über den **Gerätestatusnachweis** (Device Health Attestation) geprüft. Der Nachweis entsteht beim Start – deshalb ändert sich der Status oft erst nach einem Neustart.
 
-Für jede Einstellung die Vorlage [vorlage-einstellung.md](vorlage-einstellung.md) verwenden.
+| Beobachtung | Uhrzeit / Ergebnis |
+| --- | --- |
+| BitLocker aktiv (`manage-bde -status`) | |
+| Status nach Synchronisieren ohne Neustart | |
+| Status nach Neustart + Synchronisieren | |
+| Wiederherstellungsschlüssel in Entra sichtbar (Gerät → BitLocker-Schlüssel)? | |
+
+### Runde 4: Konfigurationsprofil statt Handarbeit
+
+Dasselbe Ziel über Intune durchsetzen: Endpunktsicherheit → **Datenträgerverschlüsselung** → BitLocker-Richtlinie (stille Verschlüsselung, Schlüssel in Entra sichern). Dazu ein sichtbares Profil, z. B. Bildschirmsperre nach 5 Minuten (Einstellungskatalog).
+
+| Beobachtung | Uhrzeit / Ergebnis |
+| --- | --- |
+| Profilstatus in Intune (Erfolgreich / Fehler / Ausstehend) | |
+| Wirkung auf dem Gerät sichtbar? | |
+| Wo sieht man es auf dem Gerät? (MDM-Bericht, Registry `HKLM\SOFTWARE\Microsoft\PolicyManager\current\device`) | |
+
+## Spielwiese: weitere Experimente
+
+Vor riskanten Experimenten Prüfpunkt anlegen: `Checkpoint-VM -Name client02 -SnapshotName "<Name>"`.
+
+### Kaputt machen
+
+| Experiment | Erwartung | Beobachtung | Erklärung |
+| --- | --- | --- | --- |
+| Firewall auf `client02` ausschalten (`Set-NetFirewallProfile -All -Enabled False`) | nach Sync nicht konform | | |
+| Defender-Echtzeitschutz ausschalten | nicht konform – oder verhindert der Manipulationsschutz das? | | |
+| Mindestversion über die installierte Version setzen (z. B. `10.0.99999`) | nicht konform, Hinweis zur Aktualisierung | | |
+| Richtlinie zuweisen, aber Gerätebenutzer nicht in der Gruppe | „Keine Richtlinie zugewiesen“ → Mandanteneinstellung aus Runde 1 greift | | |
+| Gültigkeitszeitraum: Gerät mehrere Tage ausgeschaltet lassen | nach Ablauf „nicht konform“ (nicht gemeldet) | | |
+
+### Unter die Haube
+
+| Wo | Was man sieht | Beobachtung |
+| --- | --- | --- |
+| Intune → Gerät → Gerätekonformität | Status je Richtlinie und je Einstellung | |
+| Intune → Berichte → Gerätekonformität | Übersicht über alle Geräte | |
+| `client02`: Info → „Bericht exportieren“ | MDM-Diagnosebericht mit angewendeten Richtlinien | |
+| Ereignisanzeige → DeviceManagement-Enterprise-Diagnostics-Provider → Admin | Synchronisierung und Richtlinienverarbeitung | |
+| `Get-BitLockerVolume`, `Confirm-SecureBootUEFI`, `Get-Tpm`, `Get-MpComputerStatus` | Werte, die Intune bewertet, lokal nachgeprüft | |
+
+### Varianten und Gegenprobe
+
+| Vergleich | Beobachtung |
+| --- | --- |
+| Konformitätsrichtlinie (misst) vs. Konfigurationsprofil (setzt) – gleiche Einstellung, unterschiedliche Wirkung | |
+| Intune-Profil vs. Gruppenrichtlinie auf `client01` (z. B. Bildschirmsperre per GPO) – Wirkung, Zeitpunkt, Prüfung (`gpresult /r`) | |
+| Einstellungskatalog vs. Vorlagen vs. Endpunktsicherheit – drei Wege zum selben Ziel | |
+
+## Prüfungsbezug (MD-102)
+
+- Konformitätsrichtlinien: Einstellungen, Aktionen bei Nichtkonformität, Gültigkeitszeitraum
+- Mandantenweite Konformitätseinstellungen („Geräte ohne Richtlinie“)
+- Gerätestatusnachweis (Device Health Attestation)
+- Konfigurationsprofile: Einstellungskatalog, Vorlagen, Endpunktsicherheit
+- BitLocker-Verwaltung und Wiederherstellungsschlüssel in Entra ID
+- Zusammenspiel mit Conditional Access
+
+## Gesprächsstory
+
+_Nach Abschluss eintragen: Ausgangslage – Problem – Ursache – Lösung – Gelernt._
 
 ## Notizen
 
