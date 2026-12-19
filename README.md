@@ -10,6 +10,40 @@ Ein Lernprojekt, in dem ich in einem Microsoft-365-Testtenant einen Windows-11-A
 - Nachvollziehbare Dokumentation jeder Einstellung: Ziel, Umsetzung, Test, Ergebnis
 - Standardisierung der Gerätekonfiguration als Grundlage einer MDM-Strategie
 
+## Warum? Der rote Faden
+
+Das ganze Labor beantwortet eine einzige Frage, die jede IT-Abteilung täglich beantworten muss:
+
+> **„Darf diese Person von diesem Gerät aus jetzt auf unsere Daten zugreifen?“**
+
+Früher hieß die Antwort: Wer im Gebäude am Firmen-PC sitzt, darf rein. Heute wird mobil, von zu Hause und mit verschiedenen Geräten gearbeitet. Deshalb wird nach dem Prinzip **Zero Trust** jede Anfrage in vier Stufen geprüft – nichts wird automatisch vertraut.
+
+Bild dafür: der Einlass in ein Museumsdepot. Der Pförtner prüft den Ausweis, ob der Werkzeugkoffer registriert ist, ob der Koffer in Ordnung ist – und entscheidet dann.
+
+| Frage | Bild | Technik | Schritt im Labor |
+| --- | --- | --- | --- |
+| 1. Wer bist du? | Dienstausweis | Anmeldung mit Kennwort und MFA, geprüft von **Entra ID** | [01](docs/01-tenant-und-lizenzen.md) Tenant, Benutzer, Gruppen |
+| 2. Ist das Gerät bekannt? | Werkzeugkoffer registriert | Gerät in **Intune** registriert | [02](docs/02-geraet-einbinden.md) Gerät einbinden |
+| 3. Ist das Gerät sicher? | Koffer verschlossen, nichts Verbotenes drin | **Gerätekonformität**: BitLocker, Virenschutz, Firewall, aktuelles System | [03](docs/03-konformitaet-und-konfiguration.md) Konformität |
+| 4. Darf der Zugriff erfolgen? | Pförtner entscheidet anhand von 1–3 | **Conditional Access** erlaubt oder sperrt Mail, Teams, SharePoint | [04](docs/04-conditional-access.md) Conditional Access und MFA |
+
+```mermaid
+flowchart TD
+    A[Person meldet sich an] --> B{1. Wer bist du?<br/>Entra ID: Kennwort und MFA}
+    B -->|ja| C{2. Ist das Gerät bekannt?<br/>Intune: registriert}
+    C -->|ja| D{3. Ist das Gerät sicher?<br/>Konformität}
+    D -->|ja| E{4. Zugriff erlauben?<br/>Conditional Access}
+    E -->|ja| F[Mail, Teams, SharePoint]
+    B -->|nein| X[Zugriff verweigert]
+    C -->|nein| X
+    D -->|nein| X
+    E -->|nein| X
+```
+
+Jede Stufe baut auf der vorherigen auf: Eine Regel „nur sichere Geräte dürfen an die Mails“ (Stufe 4) ist nur so gut wie die Prüfung, ob ein Gerät sicher ist (Stufe 3) – und die setzt voraus, dass das Gerät überhaupt bekannt ist (Stufe 2).
+
+Die übrigen Teile ergänzen dieses Bild: Domäne und Gruppenrichtlinien ([06](docs/06-domaene-und-gpo-softwareverteilung.md)) sind der klassische Weg zum selben Ziel, PXE ([07](docs/07-pxe-wds-windows-pe.md)) bringt neue Geräte überhaupt erst in einen definierten Zustand.
+
 ## Umgebung
 
 | Baustein | Beschreibung |

@@ -1,5 +1,7 @@
 # 3. Konformitätsrichtlinie und Konfigurationsprofil
 
+> **Welche Frage beantwortet dieser Schritt?** Stufe 3 des [roten Fadens](../README.md#warum-der-rote-faden): *Ist das Gerät sicher?* – Die Konformität ist die Checkliste, auf die Conditional Access in Schritt 4 seine Entscheidung stützt.
+
 ## Ziel
 
 Zwei Dinge unterscheiden, zeigen und durch Experimente verstehen:
