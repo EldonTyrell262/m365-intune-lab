@@ -66,7 +66,9 @@ Lokale Ausgangswerte auf `client02` vor Runde 2 (19.12.2026, 01:36):
 | `Get-Tpm` | Present, Ready, Enabled: `True`; LockedOut: `False` | erfüllt |
 | `Get-MpComputerStatus` | Antivirus `True`, Echtzeitschutz `True`, **Manipulationsschutz `False`** | erfüllt; Manipulationsschutz als späteres Experiment |
 | `Get-NetFirewallProfile` | Domain, Private, Public: `True` | erfüllt |
-| `w32tm /query /status` | „Der Dienst wurde nicht gestartet“ (0x80070426) | kein Fehler: w32time startet ohne Domäne nur bei Bedarf; Zeit kommt in Hyper-V meist über die Integrationsdienste |
+| `w32tm /query /status` | „Der Dienst wurde nicht gestartet“ (0x80070426) | kein Fehler: w32time startet ohne Domäne nur bei Bedarf |
+| `Get-Date` | 01:39:19, stimmt mit dem Host überein | Uhrzeit korrekt (wichtig für zeitgebundene Anmeldetoken) |
+| `Start-Service w32time; w32tm /query /source` | `Local CMOS Clock` | offene Frage: erwartet war „VM IC Time Synchronization Provider“; auf dem Host prüfen mit `Get-VMIntegrationService -VMName client02` (Hyper-V-Befehle gibt es nur auf dem Host). Vergleich: `client01` in der Domäne holt die Zeit vom Domänencontroller |
 
 Merksatz: *Verschlüsselt heißt nicht geschützt.*
 
