@@ -1,5 +1,7 @@
 # 4. Conditional Access und MFA
 
+> **Welche Frage beantwortet dieser Schritt?** Stufe 4 des [roten Fadens](../README.md#warum-der-rote-faden): *Darf der Zugriff erfolgen?* – Hier fließen Identität (MFA) und Gerätezustand (Konformität) zu einer Entscheidung zusammen.
+
 ## Ziel
 
 Der Zugriff auf Microsoft-365-Dienste hängt von Bedingungen ab: Der Benutzer muss sich per MFA ausweisen, und das Gerät soll konform sein.

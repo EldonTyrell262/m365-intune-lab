@@ -1,5 +1,7 @@
 # 2. Windows-11-Gerät einbinden
 
+> **Welche Frage beantwortet dieser Schritt?** Stufe 2 des [roten Fadens](../README.md#warum-der-rote-faden): *Ist das Gerät bekannt?* – Nur ein in Intune registriertes Gerät kann später bewertet und gesteuert werden.
+
 ## Ziel
 
 Ein Windows-11-Gerät ist in Entra ID eingebunden und in Intune registriert, sodass Richtlinien auf das Gerät wirken. Dabei sollen die Wege, Voraussetzungen und typischen Fehler der Geräteeinbindung verstanden werden – nicht nur der eine Klickweg.

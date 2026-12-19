@@ -1,5 +1,7 @@
 # 1. Testtenant und Lizenzen
 
+> **Welche Frage beantwortet dieser Schritt?** Stufe 1 des [roten Fadens](../README.md#warum-der-rote-faden): *Wer bist du?* – Ohne Mandant, Benutzer und Gruppen gibt es keine Identität, die geprüft werden kann.
+
 ## Ziel
 
 Ein eigener, vom Alltag getrennter Microsoft-365-Tenant, in dem Intune und Entra ID ausprobiert werden können, ohne etwas Produktives zu berühren.
