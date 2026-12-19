@@ -38,6 +38,63 @@ Hinweis: Conditional Access setzt eine passende Entra-ID-Lizenz voraus. Welche L
 
 Bewusste Trennung: Admin- und Notfallkonto sind **nicht** Mitglied von `Lab-Benutzer`. Richtlinien und Conditional-Access-Regeln werden später nur dieser Gruppe zugewiesen, damit sich Administratoren beim Testen nicht aussperren.
 
+## Hintergrund: Entra ID, Kennwort und MFA
+
+**Entra ID** ist das zentrale Verzeichnis des Tenants: Benutzer, Gruppen, Geräte, Rollen und Lizenzen. Jede Anmeldung an Microsoft 365 und an die Admin-Portale läuft darüber.
+
+| Baustein | Was es ist | Im Labor |
+| --- | --- | --- |
+| Benutzer | Identität mit Anmeldenamen | `test.user2`, `checkermax`, Admin-Konto, `notfall-admin` |
+| Gruppen | Ziel für Lizenzen, Registrierung und Regeln | `Lab-Benutzer` |
+| Rollen | Admin-Rechte | Admin-Konto ist Globaler Administrator |
+| Lizenzen | was genutzt werden darf | Microsoft 365 Business Premium (enthält Entra ID P1 und Intune Plan 1) |
+
+**MFA** verlangt zwei Nachweise aus verschiedenen Kategorien: Wissen (Kennwort, PIN), Besitz (Smartphone, Sicherheitsschlüssel), Sein (Fingerabdruck, Gesicht).
+
+| Verfahren | Einschätzung |
+| --- | --- |
+| SMS, Anruf | besser als nichts, aber abfangbar |
+| Microsoft Authenticator mit Zahlenabgleich | heutiger Standard, verhindert blindes Bestätigen („MFA-Fatigue“) |
+| Windows Hello for Business, FIDO2, Passkeys | **phishing-resistent**, an Gerät oder Schlüssel gebunden |
+
+MFA einschalten – drei Wege:
+
+1. **Sicherheitsstandards** (Security Defaults): ein Schalter, MFA für alle, nicht steuerbar.
+2. **Conditional Access**: MFA gezielt nach Benutzer, App und Situation ([04](04-conditional-access.md)). Schließt die Sicherheitsstandards aus.
+3. **Pro-Benutzer-MFA**: veralteter Weg, nur noch in Bestandsumgebungen anzutreffen.
+
+Nach der Anmeldung arbeiten Apps mit **Token** (zeitlich begrenzte Nachweise); auf Entra-Geräten sorgt das **Primary Refresh Token (PRT)** für Single Sign-on. Token sind zeitgebunden – eine falsche Systemuhr kann Anmeldungen scheitern lassen.
+
+| | Active Directory (`DC01`, `lab.local`) | Entra ID |
+| --- | --- | --- |
+| Ort | eigener Server | Microsoft-Cloud |
+| Protokolle | Kerberos, LDAP | OAuth 2.0, OpenID Connect, SAML |
+| Gerätesteuerung | Gruppenrichtlinien | Intune |
+| Brücke | Entra Connect mit Password-Hash-Synchronisation | |
+
+## Spielwiese: Experimente
+
+| Experiment | Was man lernt | Beobachtung |
+| --- | --- | --- |
+| `test.user2` richtet MFA mit dem Authenticator ein (Sicherheitsinformationen unter aka.ms/mysecurityinfo) | wie Anwender MFA einrichten – typischer Supportfall | |
+| Methodenrichtlinie: SMS aus, Authenticator mit Zahlenabgleich | Stärke der Verfahren steuern | |
+| Anmeldeprotokolle von `test.user2` lesen (Entra → Benutzer → Anmeldeprotokolle) | „Ich komme nicht rein“ untersuchen | |
+| Kennwort zurücksetzen, Anmeldung blockieren und wieder erlauben, Sitzungen widerrufen | Alltag im 1st Level, z. B. bei verlorenem Handy | |
+| Eigene, schmale Rolle statt Globaler Administrator (z. B. Intune-Administrator) | Prinzip der minimalen Rechte, später PIM | |
+| Sicherheitsstandards prüfen (Entra → Übersicht → Eigenschaften → Sicherheitsstandards verwalten) | Voraussetzung für Conditional Access | |
+| Entra Connect auf `DC01`, Benutzer aus `lab.local` synchronisieren | hybride Identität, Password-Hash-Synchronisation | |
+
+## Prüfungsbezug (MD-102)
+
+- Benutzer, Gruppen (zugewiesen und dynamisch), Lizenzzuweisung über Gruppen
+- Admin-Rollen und Prinzip der minimalen Rechte
+- MFA-Methoden, Sicherheitsstandards, Conditional Access
+- Hybride Identität mit Entra Connect
+
+## Gesprächsstory
+
+_Vorschlag, nach den Experimenten anpassen:_ Identität ist die erste Verteidigungslinie. Ein Kennwort allein reicht nicht – deshalb MFA, möglichst phishing-resistent mit Windows Hello oder FIDO2, gesteuert über Conditional Access statt pauschal, und mit einem ausgenommenen Notfallkonto, damit man sich nicht aussperrt.
+
 ## Notizen
 
 - 29.11.2026: Bei der Bestellung verlangt Microsoft eine Zahlungsmethode und eine Steuerangabe; als Privatperson „I am not a Tax registered entity“ gewählt.
