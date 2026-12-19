@@ -21,15 +21,24 @@ Intune Admin Center → Geräte → Konformität → **Konformitätsrichtlinien-
 
 | Einstellung | Ausgangswert | Neuer Wert |
 | --- | --- | --- |
-| Geräten ohne zugewiesene Konformitätsrichtlinie markieren als | _eintragen_ | Nicht konform |
-| Gültigkeitszeitraum für Konformitätsstatus (Tage) | _eintragen_ | unverändert |
+| Geräten ohne zugewiesene Konformitätsrichtlinie markieren als | Konform | Nicht konform |
+| Gültigkeitszeitraum für Konformitätsstatus (Tage) | 30 | unverändert |
 
 | Beobachtung | Uhrzeit / Ergebnis |
 | --- | --- |
-| Änderung gespeichert | |
-| `client02` in Intune „Nicht konform“ | |
+| Vorher (Geräte → Übersicht → Nicht konforme Geräte) | „Alle Geräte sind derzeit konform“ |
+| Änderung gespeichert | ca. 01:10 (19.12.2026) |
+| Synchronisierung auf `client02` angestoßen | „Letzter Synchronisierungsversuch“ 01:11:59 |
+| `client02` → Gerätekonformität: „Default Device Compliance Policy“ „Nicht konform“ | zuletzt kontaktiert 01:25, sichtbar um 01:34; die Geräteliste zeigte um 01:27 noch „Konform“ |
 | `client02` in Entra (Spalte „Konform“) „Nein“ | |
 | Meldung auf dem Gerät? | |
+
+Beobachtungen:
+
+- Die deutsche Oberfläche nennt denselben Bereich mal „Kompatibilität“ (Menü), mal „Konformitätseinstellungen“ (Reiter) und „Kompatibilitätsstatus“ (Feld) – gemeint ist immer Compliance.
+- Die integrierte Richtlinie heißt auch in der deutschen Oberfläche „Default Device Compliance Policy“ (Integrierte Gerätekonformitätsrichtlinie). Sie prüft u. a., ob überhaupt eine Konformitätsrichtlinie zugewiesen ist, ob das Gerät aktiv ist und ob ein registrierter Benutzer vorhanden ist.
+- Die Umstellung wirkt nicht sofort: Erst nach dem nächsten Kontakt des Geräts (hier ca. 15 Minuten) wurde `client02` als nicht konform bewertet; Übersichtslisten ziehen verzögert nach.
+- Auf der Info-Seite des Arbeitskontos zeigt `client02` den Verwaltungsserver `r.manage.microsoft.com/devicegatewayproxy/cimhandler.ashx` und bereits verwaltete Richtlinien „Security“ – noch ohne eigene Richtlinie.
 
 Warum: Mit „Konform“ gilt jedes ungeprüfte Gerät als vertrauenswürdig – sobald Conditional Access „konformes Gerät“ verlangt, ist das eine Lücke. Microsoft empfiehlt „Nicht konform“.
 
