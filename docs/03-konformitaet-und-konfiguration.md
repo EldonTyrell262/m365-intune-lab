@@ -57,6 +57,19 @@ Geräte → Konformität → Richtlinie erstellen → Windows 10 und höher. Zuw
 | Defender | Microsoft Defender-Antischadsoftware, Echtzeitschutz | Erforderlich | Basisschutz | erfüllt |
 | Aktionen bei Nichtkonformität | Gerät als nicht konform markieren | sofort (0 Tage) | | |
 
+Lokale Ausgangswerte auf `client02` vor Runde 2 (19.12.2026, 01:36):
+
+| Befehl | Ergebnis | Erwartung für die Richtlinie |
+| --- | --- | --- |
+| `Get-BitLockerVolume -MountPoint C:` | `VolumeStatus: FullyEncrypted`, **`ProtectionStatus: Off`** | BitLocker vermutlich **nicht erfüllt**: Windows 11 hat per Geräteverschlüsselung automatisch verschlüsselt, der Schutz ist aber noch nicht aktiv („Wartet auf Aktivierung“, Schlüssel noch ungeschützt auf dem Datenträger) |
+| `Confirm-SecureBootUEFI` | `True` | erfüllt |
+| `Get-Tpm` | Present, Ready, Enabled: `True`; LockedOut: `False` | erfüllt |
+| `Get-MpComputerStatus` | Antivirus `True`, Echtzeitschutz `True`, **Manipulationsschutz `False`** | erfüllt; Manipulationsschutz als späteres Experiment |
+| `Get-NetFirewallProfile` | Domain, Private, Public: `True` | erfüllt |
+| `w32tm /query /status` | „Der Dienst wurde nicht gestartet“ (0x80070426) | kein Fehler: w32time startet ohne Domäne nur bei Bedarf; Zeit kommt in Hyper-V meist über die Integrationsdienste |
+
+Merksatz: *Verschlüsselt heißt nicht geschützt.*
+
 | Beobachtung | Uhrzeit / Ergebnis |
 | --- | --- |
 | Richtlinie zugewiesen | |
