@@ -79,10 +79,31 @@ Merksatz: *Verschlüsselt heißt nicht geschützt.*
 | Richtlinie `CP-Win-Basis` erstellt und `Lab-Benutzer` zugewiesen | 19.12.2026, vor 02:16 (Einstellungen wie in der Tabelle oben; Kennwortbereich und „Verschlüsselung des Datenspeichers“ bewusst nicht konfiguriert) |
 | `CLIENT02` → Gerätekonformität → `CP-Win-Basis` | 02:16: Richtlinie am Gerät sichtbar, aber „Keine Gerätekonformität gefunden“ – noch keine Einstellung ausgewertet |
 | nach mehreren Synchronisierungen | 02:38: weiterhin keine Auswertung |
-| Gerätestatus Einstellung für Einstellung | _beim nächsten Mal: nach Neustart von `client02` und erneuter Synchronisierung prüfen_ |
-| Welche Einstellung ist „nicht konform“, welche „nicht anwendbar“ oder „ausstehend“? | _Vorhersage: alles erfüllt außer BitLocker (Schutz aus)_ |
+| 20.12., 03:18: Gerätekonformität `CLIENT02` | `CP-Win-Basis` **„Nicht zutreffend“** (zuletzt kontaktiert 19.12., 01:59); `Default Device Compliance Policy` wieder „Konform“ (19.12., 02:39) – Runde 1 damit abgeschlossen |
+| 20.12., 03:21: Synchronisieren aus Intune (neue Live-Ansicht „Synchronisierungsstatus“) | Gerät benachrichtigt 03:21:21 → Richtlinien „1 von 1 erfolgreich“ 03:21:40 → Anwendungen „Keine Anwendungsupdates“; Verbindung und Zustellung funktionieren |
+| 20.12., 03:42: Ursache gefunden – Eigenschaften der Richtlinie | Abschnitt „Konformitätseinstellungen“ **leer**: Die Einstellungen waren beim Erstellen nicht gespeichert worden. Eine Richtlinie ohne Einstellungen hat nichts zu prüfen → „Nicht zutreffend“ |
+| 20.12., 03:46–03:49: Einstellungen nachgetragen | Zusammenfassung zweimal unvollständig (erst ohne Sicherer Start und Defender, dann ohne Echtzeitschutz); am Ende 10 Einstellungen, zusätzlich „Sicherheitsinformationen zu Microsoft Defender-Antischadsoftware auf dem neuesten Stand“ |
+| 20.12., 03:55: Gerätestatus Einstellung für Einstellung | **alle 10 Einstellungen „Konform“ – auch BitLocker** |
+| Vorhersage vs. Ergebnis | Vorhersage war „alles erfüllt außer BitLocker“ – **falsch**, siehe Befund unten |
 
-Beobachtung: Zwischen „Richtlinie zugewiesen“ und „Einstellungen ausgewertet“ können deutlich mehr als 20 Minuten liegen. Die erste Synchronisierung holt die Richtlinie ab, erst eine weitere meldet die Ergebnisse. BitLocker und Sicherer Start hängen zusätzlich am Gerätestatusnachweis, der beim Systemstart entsteht – deshalb beim nächsten Mal zuerst neu starten.
+### Befund: „Konform“ heißt nicht „geschützt“
+
+| Quelle | Aussage (20.12.2026, 03:55–04:00) |
+| --- | --- |
+| Intune-Konformität `CP-Win-Basis` | BitLocker: **Konform** |
+| `client02`: `Get-BitLockerVolume -MountPoint C:` | `VolumeStatus: FullyEncrypted`, `ProtectionStatus: Off`, **`KeyProtector: {}`** |
+| Intune → `CLIENT02` → BitLocker-Wiederherstellungsschlüssel | „Für dieses Gerät wurde kein BitLocker-Wiederherstellungsschlüssel gefunden.“ |
+
+Windows 11 hat die Platte per automatischer Geräteverschlüsselung verschlüsselt, den Schlüssel aber ungeschützt („clear key“) auf dem Datenträger belassen: kein TPM-Schutz, kein Wiederherstellungskennwort, nichts in Entra gesichert. Die Prüfung „BitLocker erforderlich“ hat diesen Zustand im Labor trotzdem als konform bewertet.
+
+Lehre: Eine grüne Konformität beweist nicht, dass die Daten geschützt sind. Man muss wissen, was eine Prüfung genau misst, und den gewünschten Zustand zusätzlich durchsetzen (→ Runde 3/4: BitLocker per Endpunktsicherheit, Wiederherstellungsschlüssel in Entra als Nachweis).
+
+Offene Experimente dazu:
+
+- Zusätzlich „Verschlüsselung des Datenspeichers auf dem Gerät“ aktivieren – erkennt dieser andere Messpunkt den ungeschützten Zustand?
+- Nach der Durchsetzung prüfen: `ProtectionStatus: On`, Schlüsselschutz `Tpm` und `RecoveryPassword`, Schlüssel in Intune/Entra sichtbar.
+
+Beobachtung (19.12.): Zwischen „Richtlinie zugewiesen“ und „Einstellungen ausgewertet“ können deutlich mehr als 20 Minuten liegen. Nachträglich stellte sich heraus, dass die Richtlinie zu diesem Zeitpunkt leer war (siehe 20.12.) – die Wartezeit war also nicht die eigentliche Ursache. Die erste Synchronisierung holt die Richtlinie ab, erst eine weitere meldet die Ergebnisse. BitLocker und Sicherer Start hängen zusätzlich am Gerätestatusnachweis, der beim Systemstart entsteht – deshalb beim nächsten Mal zuerst neu starten.
 
 ### Runde 3: Reparieren – und warten lernen
 
@@ -117,6 +138,7 @@ Vor riskanten Experimenten Prüfpunkt anlegen: `Checkpoint-VM -Name client02 -Sn
 
 | Experiment | Erwartung | Beobachtung | Erklärung |
 | --- | --- | --- | --- |
+| (ungeplant) Konformitätsrichtlinie ohne Einstellungen gespeichert | Fehlermeldung oder Warnung | keine Warnung; Richtlinie wird zugestellt („1 von 1 erfolgreich“), Status „Nicht zutreffend“, Einstellungsliste „Keine Gerätekonformität gefunden“ | Ohne Einstellungen ist die Richtlinie für das Gerät nicht anwendbar. Nach dem Erstellen immer unter Eigenschaften und in der Zusammenfassung gegenprüfen, was tatsächlich gespeichert wurde |
 | Firewall auf `client02` ausschalten (`Set-NetFirewallProfile -All -Enabled False`) | nach Sync nicht konform | | |
 | Defender-Echtzeitschutz ausschalten | nicht konform – oder verhindert der Manipulationsschutz das? | | |
 | Mindestversion über die installierte Version setzen (z. B. `10.0.99999`) | nicht konform, Hinweis zur Aktualisierung | | |

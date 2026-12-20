@@ -138,6 +138,8 @@ _Nach Abschluss eintragen: Ausgangslage – Problem – Ursache – Lösung – 
 
 ## Notizen
 
+- 20.12.2026: `winver` auf `client02` zeigt „Windows 11 Business“, Version 26H2 (Build 26300.9457). Installiert war Windows 11 Pro – durch den Entra-Beitritt mit einem Business-Premium-Benutzer wurde das Upgrade per Aktivierung durch Abonnement automatisch freigeschaltet.
+
 - 16.12.2026: Entscheidung für `client02` (cloud-only), weil `client01` Mitglied von `lab.local` ist.
 - 16.12.2026: Erster ISO-Pfad falsch → VM startete ohne DVD (vermutlich PXE ins Windows PE von DC01). Lösung: `Stop-VM -TurnOff`, `Add-VMDvdDrive` mit richtigem Pfad, `Set-VMFirmware -FirstBootDevice (Get-VMDvdDrive …)`.
 - 16.12.2026: In der Ersteinrichtung öffnet **Shift+F10** eine Eingabeaufforderung – nützlich zur Netzwerkdiagnose (`ipconfig /all`, `ping`, `nslookup`).
