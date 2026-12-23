@@ -70,7 +70,7 @@ Das Labor ist an Anforderungen ausgerichtet, wie sie in Stellen für 1st/2nd Lev
 | Endpoint-Sicherheit, XDR | Microsoft Defender for Business (in Business Premium enthalten) im Vergleich zu Wazuh/Sophos aus [xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab) | geplant |
 | Microsoft-365-Administration | Postfach-Ordnerrechte per PowerShell (`Add-MailboxFolderPermission`), Gruppen und Freigaben | geplant |
 | Windows-11-Bereitstellung | PXE mit WDS und Windows PE, Softwareverteilung per GPO ([06](docs/06-domaene-und-gpo-softwareverteilung.md), [07](docs/07-pxe-wds-windows-pe.md)) | erledigt |
-| Ticketsystem, Sicherheitsvorfälle | Zammad: VM `zammad01` und Integrationsskript vorbereitet; automatische Tickets aus Wazuh-Alarmen noch nicht getestet ([xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab)) | in Arbeit |
+| Ticketsystem, Sicherheitsvorfälle | Zammad mit automatischen Tickets aus Wazuh-Alarmen ab Stufe 10 ([xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab/blob/main/docs/07-ticketsystem.md)) | erledigt |
 | Automatisierung (PowerShell, Bash) | Bereitstellungs- und Prüfskripte in beiden Laboren | laufend |
 | Netzwerk (VLANs, Client-Netze) | Labornetz mit NAT, Fehlersuche bei VLAN- und VPN-Problemen; VLAN-Segmentierung mit Firewall-VM geplant | teilweise |
 
