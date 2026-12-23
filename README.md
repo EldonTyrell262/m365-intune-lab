@@ -64,29 +64,29 @@ Das Labor ist an Anforderungen ausgerichtet, wie sie in Stellen für 1st/2nd Lev
 | Anforderung | Umsetzung im Labor | Stand |
 | --- | --- | --- |
 | Geräteverwaltung mit Intune und Entra ID | Windows-11-Gerät `client02` eingebunden und registriert ([02](docs/02-geraet-einbinden.md)) | erledigt |
-| Gerätekonformität, Conditional Access, MFA | Konformitätsrichtlinie, Zugriff nur mit konformem Gerät ([03](docs/03-konformitaet-und-konfiguration.md)) | als Nächstes |
+| Gerätekonformität, Conditional Access, MFA | Konformitätsrichtlinie erstellt und am Gerät ausgewertet ([03](docs/03-konformitaet-und-konfiguration.md)); Conditional Access mit MFA folgt | teilweise |
 | Hybride Identität (AD + Entra ID) | Entra Connect mit Password-Hash-Synchronisation, Hybrid-Join von `client01` aus `lab.local` | geplant |
 | Mobilgeräte (iOS, Android) | iPhone als persönliches Gerät (BYOD) über das Unternehmensportal; Android Enterprise in der Theorie | geplant |
 | Endpoint-Sicherheit, XDR | Microsoft Defender for Business (in Business Premium enthalten) im Vergleich zu Wazuh/Sophos aus [xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab) | geplant |
 | Microsoft-365-Administration | Postfach-Ordnerrechte per PowerShell (`Add-MailboxFolderPermission`), Gruppen und Freigaben | geplant |
 | Windows-11-Bereitstellung | PXE mit WDS und Windows PE, Softwareverteilung per GPO ([06](docs/06-domaene-und-gpo-softwareverteilung.md), [07](docs/07-pxe-wds-windows-pe.md)) | erledigt |
-| Ticketsystem, Sicherheitsvorfälle | Zammad mit automatischen Tickets aus Wazuh-Alarmen ([xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab)) | erledigt |
+| Ticketsystem, Sicherheitsvorfälle | Zammad: VM `zammad01` und Integrationsskript vorbereitet; automatische Tickets aus Wazuh-Alarmen noch nicht getestet ([xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab)) | in Arbeit |
 | Automatisierung (PowerShell, Bash) | Bereitstellungs- und Prüfskripte in beiden Laboren | laufend |
 | Netzwerk (VLANs, Client-Netze) | Labornetz mit NAT, Fehlersuche bei VLAN- und VPN-Problemen; VLAN-Segmentierung mit Firewall-VM geplant | teilweise |
 
 ## Stand und Zeitplan
 
-Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung ist Januar bis März 2027; bis Mitte Dezember 2026 hat das Projekt [xdr-homelab](https://github.com/EldonTyrell262/xdr-homelab) Vorrang.
+Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung ist Januar bis März 2027. Stand dieser Tabelle: 23.12.2026.
 
 | Zeitraum | Ziel | Status |
 | --- | --- | --- |
 | 29.11.2026 | Schritt 1: Testtenant anlegen (Microsoft 365 Business Premium, Testversion 30 Tage), Admin- und Notfallkonto, Testkonten, Gruppe `Lab-Benutzer`, Lizenzen | erledigt (29.11.) |
 | 12./13.12.2026 | Lokale Domäne `lab.local`, Softwareverteilung per GPO, PXE mit DHCP, WDS und Windows PE, Image von Hand aufgespielt ([06](docs/06-domaene-und-gpo-softwareverteilung.md), [07](docs/07-pxe-wds-windows-pe.md)) | erledigt (13.12.) |
-| 16.12.2026 | Schritt 2: neue VM `client02` (Windows 11 Pro, cloud-only) in Entra ID einbinden und in Intune registrieren, mit Spielwiese ([02](docs/02-geraet-einbinden.md)) | in Arbeit |
-| bis 27.12.2026 | Schritt 3 und 5: Konformitätsrichtlinie, Conditional Access und MFA mit Spielwiese | geplant |
-| bis 27.12.2026 | Entra Connect und Hybrid-Join `client01`; iPhone als BYOD; Defender for Business an `client02` | geplant |
-| bis 26./27.12.2026 | Ende der Testversion (automatische Verlängerung am 29.12.2026, Verlängerung der Testphase nicht möglich): weitermachen mit 1–2 Lizenzen oder kündigen und im Januar neuer Testtenant; Konfiguration vorher dokumentieren | Hinweis |
-| Januar 2027 | Schritte 2–3: Geräteeinbindung, Konformitätsrichtlinie (ggf. neuer Testtenant) | geplant |
+| 16.12.2026 | Schritt 2: neue VM `client02` (Windows 11 Pro, cloud-only) in Entra ID einbinden und in Intune registrieren, mit Spielwiese ([02](docs/02-geraet-einbinden.md)) | eingebunden und registriert (16.12.); Experimente offen |
+| 19./20.12.2026 | Schritt 3: Konformitätsrichtlinie `CP-Win-Basis` erstellt und ausgewertet ([03](docs/03-konformitaet-und-konfiguration.md)) | Runden 1 und 2 erledigt; weitere Experimente offen |
+| offen | Conditional Access und MFA (Schritt 5); Entra Connect und Hybrid-Join `client01`; iPhone als BYOD; Defender for Business an `client02` | geplant, im neuen Testtenant |
+| 28.12.2026 | Ende der Testversion (gekündigt); Fortsetzung mit einem neuen Testtenant, Konfiguration vorher dokumentieren | Hinweis |
+| Januar 2027 | Neuer Testtenant; Schritte 2–3 dort wiederholen (Geräteeinbindung, Konformitätsrichtlinie) | geplant |
 | Februar 2027 | Schritte 4–5: Konfigurationsprofil, Conditional Access mit MFA (erst Berichtsmodus, dann aktiv) | geplant |
 | März 2027 | Schritt 6: Fazit; MD-102-Lernpfad abschließen und Prüfungstermin planen | geplant |
 
@@ -106,8 +106,8 @@ Gestartet am 29.11.2026 mit Schritt 1 (Testtenant). Schwerpunkt der Umsetzung is
 ## Fortschritt
 
 - [x] 1. Testtenant einrichten und Testkonten anlegen ([docs/01-tenant-und-lizenzen.md](docs/01-tenant-und-lizenzen.md))
-- [ ] 2. Windows-11-Client in Entra ID einbinden und in Intune registrieren
-- [ ] 3. Konformitätsrichtlinie erstellen und testen
+- [x] 2. Windows-11-Client in Entra ID einbinden und in Intune registrieren ([docs/02-geraet-einbinden.md](docs/02-geraet-einbinden.md))
+- [x] 3. Konformitätsrichtlinie erstellen und testen ([docs/03-konformitaet-und-konfiguration.md](docs/03-konformitaet-und-konfiguration.md)) – Vertiefung (BitLocker durchsetzen) offen
 - [ ] 4. Konfigurationsprofil erstellen und testen
 - [ ] 5. Conditional-Access-Regel mit MFA im Berichtsmodus testen, dann aktivieren
 - [ ] 6. Fazit und offene Punkte
